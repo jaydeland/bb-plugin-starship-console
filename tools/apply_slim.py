@@ -12,8 +12,8 @@ block = f'''{START}
   border-bottom-width: 8px;
   border-top-left-radius: 22px;
   border-bottom-left-radius: 24px;
-  /* Same seven cuts as the full frame, scaled to the thinner bars. */
-  mask-size: 100% 100%, 99px 6px, calc(100% - 96px) 2px, 3px 8px, 3px 8px, 112px 8px, 3px 6px;
+  /* Same cuts as the full frame, scaled to the thinner bars. The split line (third layer) is off: in an 8px band it reads as a black line. */
+  mask-size: 100% 100%, 99px 6px, 0 0, 3px 8px, 3px 8px, 112px 8px, 3px 6px;
   mask-position: 0 0, right 0 top 0, left 96px bottom 3px, left 46% bottom 0, right 220px bottom 0, right 0 bottom 0, left 62% top 0;
 }}
 
@@ -34,17 +34,27 @@ block = f'''{START}
   height: 6px;
 }}
 
-/* The 47-1701 label does not fit a 6px bar, so the end block is a plain block. */
-[data-sidebar="sidebar"]::after {{
-  content: "";
+/* Sidebar frame on the left and bottom edges, as in the mock: one bar with a bottom-left elbow. */
+[data-sidebar="sidebar"] {{
+  padding-top: 0;
+  padding-right: 0;
+  padding-left: 8px;
 }}
 
 [data-sidebar="sidebar"]::before {{
-  border-top-width: 6px;
-  border-right-width: 6px;
+  border-top: 0;
+  border-right: 0;
+  border-left: 6px solid var(--lcars-frame);
   border-bottom-width: 6px;
-  border-top-right-radius: 18px;
-  border-bottom-right-radius: 18px;
+  border-radius: 0 0 0 18px;
+}}
+
+/* The 47-1701 label does not fit a 6px bar, so the end block is a plain block on the left bar. */
+[data-sidebar="sidebar"]::after {{
+  content: "";
+  right: auto;
+  left: 0;
+  width: 6px;
 }}
 
 aside[data-surface-tone="sidebar"]::before {{
@@ -53,7 +63,7 @@ aside[data-surface-tone="sidebar"]::before {{
   border-top-left-radius: 18px;
 }}
 
-:is([data-sidebar="sidebar"], aside[data-surface-tone="sidebar"])::after {{
+aside[data-surface-tone="sidebar"]::after {{
   width: 6px;
 }}
 
