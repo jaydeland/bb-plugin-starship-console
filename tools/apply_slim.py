@@ -1,4 +1,4 @@
-# Append the slim-frame overrides (refinement A + top-bar shade + dimmed closed headers) to each theme (idempotent).
+# Append the slim-frame overrides (refinement A + dimmed closed headers) to each theme (idempotent).
 import pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 START = "/* ---------- LCARS slim frame ---------- */"
@@ -34,21 +34,9 @@ block = f'''{START}
   height: 6px;
 }}
 
-/* Dark shade over the top bar: darkest at the top edge, gone by the bottom. */
-[data-split-pane-id] > header::before {{
+/* The 47-1701 label does not fit a 6px bar, so the end block is a plain block. */
+[data-sidebar="sidebar"]::after {{
   content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -6px;
-  height: 6px;
-  pointer-events: none;
-  z-index: 4;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0));
-}}
-
-:root.dark [data-split-pane-id] > header::before {{
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0));
 }}
 
 [data-sidebar="sidebar"]::before {{
@@ -69,8 +57,11 @@ aside[data-surface-tone="sidebar"]::before {{
   width: 6px;
 }}
 
+/* Headers as in the mock: label and line only. The rounded left end and the group bracket clip at the sidebar edge when thin. */
 {H}:first-child {{
-  border-left-width: 3px;
+  border-left: 0;
+  border-radius: 0;
+  padding-left: 4px;
 }}
 
 {H}:first-child > span.h-px {{
@@ -78,15 +69,14 @@ aside[data-surface-tone="sidebar"]::before {{
 }}
 
 {S}:has(> div.relative > button[aria-expanded="true"]):has(> :is(section, ul) > *)::before {{
-  border-left-width: 3px;
-  border-bottom-width: 2px;
+  content: none;
+}}
+
+{S}:has(> div.relative > button[aria-expanded="true"]):has(> :is(section, ul) > *) > :is(section, ul) {{
+  padding-left: 0;
 }}
 
 /* Closed groups dim their bar, so full colour marks only the open groups. */
-{S} > div.relative > button[aria-expanded="false"]:first-child {{
-  border-left-color: color-mix(in srgb, var(--lcars-frame) 40%, transparent);
-}}
-
 {S} > div.relative > button[aria-expanded="false"]:first-child > span.h-px {{
   opacity: 0.4;
 }}
