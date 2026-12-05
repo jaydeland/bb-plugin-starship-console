@@ -218,7 +218,9 @@ for n in FILES:
         # Allowed: the plain toggle, or the open-group variant that adds :has() guards to the section.
         if not (re.search(r"(section\[aria-label\]|:has\(> :is\(section, ul\) > \*\)) > div\.relative > $", ch[:m.start()]) and m.group(0).startswith('button[aria-expanded]:first-child')):
             issues.append((n, "selectors", f"unscoped header selector: {m.group(0)[:60]!r}"))
-    if ch.count(TOGGLE) != 4: issues.append((n, "selectors", f"expected 4 toggle-scoped header rules, got {ch.count(TOGGLE)}"))
+    # The slim-frame block only overrides sizes on the same toggle, so leave it out of the count.
+    base = re.sub(r"/\* ---------- LCARS slim frame ---------- \*/.*?(?=\n/\* ---------- |\Z)", "", ch, flags=re.S)
+    if base.count(TOGGLE) != 4: issues.append((n, "selectors", f"expected 4 toggle-scoped header rules, got {ch.count(TOGGLE)}"))
     # Sidebar padding, end block, card padding, header padding
     rb = lambda sel: (re.search(re.escape(sel) + r" \{(.*?)\n\}", ch, re.S) or [None, ""])[1]
     side = rb('[data-sidebar="sidebar"]')
